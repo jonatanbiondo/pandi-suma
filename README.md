@@ -2,7 +2,17 @@
 
 Juego web educativo en español para aprender los números del 1 al 10, pensado para una persona con baja visión y dificultades de motricidad fina. Funciona en tablet y PC, con toque o mouse.
 
-Abrí `index.html` en el navegador. No necesita instalación.
+Abrí `index.html` en el navegador, o entrá a https://pandi-suma.vercel.app.
+
+## Instalar como app y jugar sin internet
+El juego es una PWA: la primera vez que se abre con internet queda guardado en el dispositivo (página, tipografía e íconos) y después funciona sin conexión.
+- **Android (Chrome)**: menú ⋮ → «Instalar app» o «Agregar a la pantalla principal». Se abre a pantalla completa, con el ícono de Pandi.
+- **iPhone / iPad (Safari)**: botón Compartir → «Agregar a inicio».
+- **PC (Chrome o Edge)**: ícono de instalar en la barra de direcciones.
+
+Cuando se publica una versión nueva, el juego la descarga en segundo plano la próxima vez que se abre con internet y la usa a partir de la apertura siguiente.
+
+Archivos de la PWA: `manifest.webmanifest`, `sw.js` (service worker), `icons/` y `fonts/` (Atkinson Hyperlegible, licencia SIL OFL, incluida para no depender de Google Fonts).
 
 ## Modos
 - **Conocer**: muestra un número gigante y un marco de diez con círculos. La voz dice el número y cuenta los círculos mientras se iluminan. Tocar cualquier parte de la pantalla pasa al siguiente.
@@ -35,4 +45,5 @@ En Encontrar, Contar y Sumar, tres círculos junto a las estrellas se llenan con
 ## Accesibilidad
 - Alto contraste (amarillo sobre azul, o negro sobre blanco), tipografía Atkinson Hyperlegible.
 - Toques tolerantes: se activa al apoyar el dedo y se ignoran los toques repetidos durante 0,65 s.
+- Pantallas bajitas en horizontal (por ejemplo una Samsung A7 Lite acostada): en Contar y Sumar las respuestas pasan a una bandeja a la derecha para que los objetos usen todo el alto.
 - Ajustes para adultos (engranaje): rango 1–5 o 1–10, nivel de Contar y de Sumar, subir de nivel solo, cantidad de respuestas, velocidad de la voz, colores.
