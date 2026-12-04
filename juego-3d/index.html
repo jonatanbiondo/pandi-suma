@@ -54,38 +54,107 @@ const ROOM = { minX: -5, maxX: 5, minZ: -4, maxZ: 4 };
 const colliders = [];
 const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
 
-function addBox(x, y, z, w, h, d, color, collide = true) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+// Texturas dibujadas con canvas: no hay archivos de imagen que cargar
+function texturaCanvas(w, h, pintar, repX = 1, repY = 1) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  pintar(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repX, repY);
+  return t;
+}
+const texPiso = texturaCanvas(512, 512, (g, w, h) => {
+  const tonos = ["#c98b4b", "#bd7c40", "#d39655", "#b9783f"];
+  const tabla = h / 8;
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = tonos[i % tonos.length];
+    g.fillRect(0, i * tabla, w, tabla);
+    g.strokeStyle = "#7a4a24";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(0, i * tabla);
+    g.lineTo(w, i * tabla);
+    g.moveTo((i * 97) % w, i * tabla);
+    g.lineTo((i * 97) % w, (i + 1) * tabla);
+    g.stroke();
+  }
+}, 3, 2);
+const texPared = texturaCanvas(256, 256, (g, w, h) => {
+  g.fillStyle = "#fff3c4";
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#ffe08a";
+  for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 26, h);
+  g.fillStyle = "#ff9fb2";
+  for (let y = 32; y < h; y += 64) for (let x = 32; x < w; x += 64) {
+    g.beginPath();
+    g.arc(x, y, 7, 0, Math.PI * 2);
+    g.fill();
+  }
+}, 4, 2);
+const texEdredon = texturaCanvas(256, 256, (g) => {
+  const cols = ["#3a7bd5", "#ffd166", "#ef476f", "#06d6a0"];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    g.fillStyle = cols[(i + j) % 4];
+    g.fillRect(i * 64, j * 64, 64, 64);
+    g.strokeStyle = "#ffffffaa";
+    g.lineWidth = 4;
+    g.strokeRect(i * 64 + 4, j * 64 + 4, 56, 56);
+  }
+});
+const texAlfombra = texturaCanvas(512, 384, (g, w, h) => {
+  g.fillStyle = "#e8536a";
+  g.fillRect(0, 0, w, h);
+  const cols = ["#ffd166", "#fff8d6", "#2a6fdb", "#8be38b"];
+  for (let r = 0; r < 4; r++) {
+    g.beginPath();
+    g.arc(w / 2, h / 2, (h / 2) * (1 - r * 0.2), 0, Math.PI * 2);
+    g.fillStyle = cols[r % cols.length];
+    g.fill();
+  }
+});
+
+function addBox(x, y, z, w, h, d, color, collide = true, mapa = null) {
+  const material = mapa ? new THREE.MeshLambertMaterial({ color: "#ffffff", map: mapa }) : mat(color);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
   m.position.set(x, y, z);
   scene.add(m);
   if (collide) colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
   return m;
 }
 
-const piso = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), mat("#c98b4b"));
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshLambertMaterial({ map: texPiso }));
 piso.rotation.x = -Math.PI / 2;
 scene.add(piso);
 const techo = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), mat("#ffffff"));
 techo.rotation.x = Math.PI / 2;
 techo.position.y = 2.6;
 scene.add(techo);
-addBox(0, 1.3, -4.1, 10, 2.6, 0.2, "#fff3c4", false);
-addBox(0, 1.3, 4.1, 10, 2.6, 0.2, "#fff3c4", false);
-addBox(-5.1, 1.3, 0, 0.2, 2.6, 8, "#fff3c4", false);
-addBox(5.1, 1.3, 0, 0.2, 2.6, 8, "#fff3c4", false);
+addBox(0, 1.3, -4.1, 10, 2.6, 0.2, "#fff3c4", false, texPared);
+addBox(0, 1.3, 4.1, 10, 2.6, 0.2, "#fff3c4", false, texPared);
+addBox(-5.1, 1.3, 0, 0.2, 2.6, 8, "#fff3c4", false, texPared);
+addBox(5.1, 1.3, 0, 0.2, 2.6, 8, "#fff3c4", false, texPared);
+// Ventana en la pared de adelante, con marco blanco
+addBox(-1.5, 1.4, 3.95, 1.6, 1.2, 0.05, "#bfe6ff", false);
+addBox(-1.5, 1.4, 3.92, 0.08, 1.25, 0.06, "#ffffff", false);
+addBox(-1.5, 1.4, 3.92, 1.65, 0.08, 0.06, "#ffffff", false);
+addBox(-1.5, 2.05, 3.92, 1.75, 0.1, 0.08, "#ffffff", false);
+addBox(-1.5, 0.75, 3.92, 1.75, 0.1, 0.08, "#ffffff", false);
 addBox(0, 0.1, -3.95, 10, 0.2, 0.1, "#2a6fdb", false);
 addBox(0, 0.1, 3.95, 10, 0.2, 0.1, "#2a6fdb", false);
 addBox(-4.95, 0.1, 0, 0.1, 0.2, 8, "#2a6fdb", false);
 addBox(4.95, 0.1, 0, 0.1, 0.2, 8, "#2a6fdb", false);
 
-const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), mat("#e8536a"));
+const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshLambertMaterial({ map: texAlfombra }));
 alfombra.rotation.x = -Math.PI / 2;
 alfombra.position.set(0, 0.01, 0.3);
 scene.add(alfombra);
 
 // Cama contra la pared de atrás, a la izquierda
 addBox(-3, 0.25, -2.8, 2.2, 0.5, 1.6, "#8a5a3b");
-addBox(-3, 0.6, -2.8, 2.1, 0.2, 1.5, "#3a7bd5", false);
+addBox(-3, 0.6, -2.8, 2.1, 0.2, 1.5, "#3a7bd5", false, texEdredon);
 addBox(-3, 0.75, -3.65, 2.2, 1.0, 0.15, "#6b4128");
 addBox(-3.5, 0.78, -3.35, 0.7, 0.18, 0.4, "#ffffff", false);
 
@@ -104,6 +173,17 @@ cuerpo.position.y = 0.4;
 const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), mat("#d9a066"));
 cabeza.position.y = 0.95;
 peluche.add(cuerpo, cabeza);
+for (const x of [-0.1, 0.1]) {
+  const ojo = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat("#222222"));
+  ojo.position.set(x, 1.0, 0.24);
+  peluche.add(ojo);
+  const oreja = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat("#b97a3f"));
+  oreja.position.set(x * 2, 1.2, 0);
+  peluche.add(oreja);
+}
+const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat("#5b3a22"));
+nariz.position.set(0, 0.92, 0.27);
+peluche.add(nariz);
 peluche.position.set(-4.1, 0, 3.1);
 scene.add(peluche);
 colliders.push({ minX: -4.5, maxX: -3.7, minZ: 2.7, maxZ: 3.5 });
@@ -112,6 +192,20 @@ const conejo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), mat("#fbfb
 conejo.position.set(-3.2, 0.32, 3.4);
 scene.add(conejo);
 colliders.push({ minX: -3.5, maxX: -2.9, minZ: 3.1, maxZ: 3.7 });
+
+// Estante contra la pared izquierda, con libros de colores
+addBox(-4.7, 1.0, -1.5, 0.5, 2.0, 1.6, "#a0673a");
+const colorLibros = ["#ef476f", "#ffd166", "#06d6a0", "#3a7bd5", "#ff9f1c", "#9b5de5"];
+[0.45, 1.15, 1.85].forEach((y, fila) => {
+  for (let i = 0; i < 4; i++) {
+    addBox(-4.7, y + 0.2, -2.2 + i * 0.32 + fila * 0.05, 0.3, 0.38, 0.22, colorLibros[(i + fila * 2) % colorLibros.length], false);
+  }
+});
+
+// Bloques de juguete cerca de la alfombra
+addBox(-1.4, 0.15, 1.2, 0.3, 0.3, 0.3, "#ef476f");
+addBox(-1.0, 0.15, 1.2, 0.3, 0.3, 0.3, "#ffd166");
+addBox(-1.2, 0.45, 1.2, 0.3, 0.3, 0.3, "#06d6a0");
 
 // ---- Jugador ----
 const p = { x: 0, z: 2.8, yaw: 0 };  // yaw 0 mira hacia -z, al centro de la habitación
@@ -159,6 +253,26 @@ function hablar(texto) {
 function mostrar(texto, conVoz = false) {
   $("pista").textContent = texto;
   if (conVoz) hablar(texto);
+}
+
+// ---- Confeti al completar un nivel: caída lenta, colores fijos (sin destellos) ----
+const confeti = [];
+const COLORES_CONFETI = ["#ffe14d", "#ff7aa2", "#6ec6ff", "#8be38b", "#ffffff", "#ffb36b"];
+function lanzarConfeti() {
+  for (let i = 0; i < 160; i++) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.12, 0.18),
+      new THREE.MeshBasicMaterial({ color: COLORES_CONFETI[i % COLORES_CONFETI.length], side: THREE.DoubleSide })
+    );
+    m.position.set(
+      ROOM.minX + Math.random() * (ROOM.maxX - ROOM.minX),
+      2.2 + Math.random() * 0.3,
+      ROOM.minZ + Math.random() * (ROOM.maxZ - ROOM.minZ)
+    );
+    m.userData = { vy: -(0.35 + Math.random() * 0.25), sway: Math.random() * 6.28, spin: 0.8 + Math.random() * 1.2, vida: 0 };
+    scene.add(m);
+    confeti.push(m);
+  }
 }
 
 // ---- Números y caja ----
@@ -278,12 +392,13 @@ function nivelListo() {
   mostrar(ultimo ? "¡Ganaste todos los niveles! Jugamos otra vez." : `¡Muy bien! Pasás al nivel ${nivel + 1}`, true);
   beep(784, 0.2);
   setTimeout(() => beep(988, 0.3), 200);
+  lanzarConfeti();
   setTimeout(() => {
     if (!ultimo) nivel++;
     try { localStorage.setItem("pandi3d-nivel", String(nivel)); } catch (e) { /* sin almacenamiento */ }
     bloqueadoJuego = false;
     armarNivel();
-  }, 2800);
+  }, 4000);
 }
 
 function soltar() {
@@ -428,6 +543,18 @@ function frame(ahora) {
       o.mesh.position.y = o.baseY + Math.abs(Math.sin((t - o.rebote) / 95)) * 0.3;
     } else if (o.estado === "suelo") {
       o.mesh.position.y = o.baseY;
+    }
+  }
+
+  for (let i = confeti.length - 1; i >= 0; i--) {
+    const c = confeti[i];
+    c.userData.vida += dt;
+    c.position.y += c.userData.vy * dt;
+    c.position.x += Math.sin(c.userData.vida * 2 + c.userData.sway) * 0.4 * dt;
+    c.rotation.z += c.userData.spin * dt;
+    if (c.position.y < 0.05 || c.userData.vida > 8) {
+      c.removeFromParent();
+      confeti.splice(i, 1);
     }
   }
 
