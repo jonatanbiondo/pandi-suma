@@ -14,6 +14,8 @@ const FILES = [
   "icons/maskable-192.png",
   "icons/maskable-512.png",
   "icons/apple-touch-icon.png",
+  "juego-3d/index.html",
+  "juego-3d/three.module.min.js",
 ];
 
 self.addEventListener("install", (e) => {
