@@ -9,7 +9,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#1d3557;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
   canvas{display:block;position:fixed;inset:0}
   #pista{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#000d;color:#ffe14d;font-size:min(6vw,40px);font-weight:700;padding:10px 22px;border-radius:16px;border:3px solid #ffe14d;white-space:nowrap;pointer-events:none}
-  #ayuda{position:fixed;top:12px;right:12px;background:#000d;color:#fff;font-size:min(3.6vw,22px);padding:8px 14px;border-radius:12px;pointer-events:none;max-width:40vw}
+  #ayuda{position:fixed;bottom:12px;right:12px;background:#000d;color:#fff;font-size:min(3.6vw,22px);padding:8px 14px;border-radius:12px;pointer-events:none;max-width:40vw}
   #joy{position:fixed;left:24px;bottom:24px;width:190px;height:190px;border-radius:50%;background:#ffffff40;border:5px solid #ffffff;box-sizing:border-box}
   #knob{position:absolute;left:50%;top:50%;width:84px;height:84px;border-radius:50%;background:#ffe14d;border:4px solid #1d3557;transform:translate(-50%,-50%)}
 </style>
@@ -33,8 +33,8 @@ scene.background = new THREE.Color("#bfe6ff");
 const cam = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 100);
 cam.rotation.order = "YXZ";
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 1.15));
-const sol = new THREE.DirectionalLight(0xffffff, 0.7);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, 2.2));
+const sol = new THREE.DirectionalLight(0xffffff, 0.9);
 sol.position.set(3, 6, 4);
 scene.add(sol);
 
@@ -106,7 +106,7 @@ scene.add(conejo);
 colliders.push({ minX: -3.5, maxX: -2.9, minZ: 3.1, maxZ: 3.7 });
 
 // ---- Jugador ----
-const p = { x: 0, z: 2.8, yaw: Math.PI };
+const p = { x: 0, z: 2.8, yaw: 0 };  // yaw 0 mira hacia -z, al centro de la habitación
 const RADIO = 0.35;
 const VEL = 1.6;        // metros por segundo al caminar
 const GIRO = 1.8;       // radianes por segundo al girar con joystick o flechas
