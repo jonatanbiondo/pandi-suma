@@ -80,7 +80,7 @@ function texturaCanvas(w, h, pintar, repX = 1, repY = 1) {
   return t;
 }
 const texPiso = texturaCanvas(512, 512, (g, w, h) => {
-  const tonos = ["#c98b4b", "#bd7c40", "#d39655", "#b9783f"];
+  const tonos = ["#8a5a2b", "#7d4f24", "#94612f", "#835223"];
   const tabla = h / 8;
   for (let i = 0; i < 8; i++) {
     g.fillStyle = tonos[i % tonos.length];
@@ -96,16 +96,10 @@ const texPiso = texturaCanvas(512, 512, (g, w, h) => {
   }
 }, 3, 2);
 const texPared = texturaCanvas(256, 256, (g, w, h) => {
-  g.fillStyle = "#fff3c4";
+  g.fillStyle = "#fffaf0";
   g.fillRect(0, 0, w, h);
-  g.fillStyle = "#ffe08a";
-  for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 26, h);
-  g.fillStyle = "#ff9fb2";
-  for (let y = 32; y < h; y += 64) for (let x = 32; x < w; x += 64) {
-    g.beginPath();
-    g.arc(x, y, 7, 0, Math.PI * 2);
-    g.fill();
-  }
+  g.fillStyle = "#f1e6c4";
+  for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 6, h);
 }, 4, 2);
 const texEdredon = texturaCanvas(256, 256, (g) => {
   const cols = ["#3a7bd5", "#ffd166", "#ef476f", "#06d6a0"];
@@ -155,10 +149,10 @@ addBox(-1.5, 1.4, 3.92, 0.08, 1.25, 0.06, "#ffffff", false);
 addBox(-1.5, 1.4, 3.92, 1.65, 0.08, 0.06, "#ffffff", false);
 addBox(-1.5, 2.05, 3.92, 1.75, 0.1, 0.08, "#ffffff", false);
 addBox(-1.5, 0.75, 3.92, 1.75, 0.1, 0.08, "#ffffff", false);
-addBox(0, 0.1, -3.95, 10, 0.2, 0.1, "#2a6fdb", false);
-addBox(0, 0.1, 3.95, 10, 0.2, 0.1, "#2a6fdb", false);
-addBox(-4.95, 0.1, 0, 0.1, 0.2, 8, "#2a6fdb", false);
-addBox(4.95, 0.1, 0, 0.1, 0.2, 8, "#2a6fdb", false);
+addBox(0, 0.1, -3.95, 10, 0.2, 0.1, "#1b4fa8", false);
+addBox(0, 0.1, 3.95, 10, 0.2, 0.1, "#1b4fa8", false);
+addBox(-4.95, 0.1, 0, 0.1, 0.2, 8, "#1b4fa8", false);
+addBox(4.95, 0.1, 0, 0.1, 0.2, 8, "#1b4fa8", false);
 
 const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshLambertMaterial({ map: texAlfombra }));
 alfombra.rotation.x = -Math.PI / 2;
@@ -166,9 +160,9 @@ alfombra.position.set(0, 0.01, 0.3);
 scene.add(alfombra);
 
 // Cama contra la pared de atrás, a la izquierda
-addBox(-3, 0.25, -2.8, 2.2, 0.5, 1.6, "#8a5a3b");
+addBox(-3, 0.25, -2.8, 2.2, 0.5, 1.6, "#3b2414");
 addBox(-3, 0.6, -2.8, 2.1, 0.2, 1.5, "#3a7bd5", false, texEdredon);
-addBox(-3, 0.75, -3.65, 2.2, 1.0, 0.15, "#6b4128");
+addBox(-3, 0.75, -3.65, 2.2, 1.0, 0.15, "#3b2414");
 addBox(-3.5, 0.78, -3.35, 0.7, 0.18, 0.4, "#ffffff", false);
 
 // Televisor sobre mueble, pared de atrás a la derecha
@@ -181,7 +175,7 @@ addBox(3, 0.71, 2.5, 0.2, 0.02, 1.2, "#b07a33", false);
 
 // Osito de peluche gigante en el rincón, más alto que un nene
 const osito = new THREE.Group();
-const marron = "#b5773f", claro = "#e2b07a";
+const marron = "#d38f52", claro = "#f3d3a4";
 const parte = (geo, color, x, y, z) => {
   const m = new THREE.Mesh(geo, mat(color));
   m.position.set(x, y, z);
@@ -234,6 +228,32 @@ const colorLibros = ["#ef476f", "#ffd166", "#06d6a0", "#3a7bd5", "#ff9f1c", "#9b
 addBox(-1.4, 0.15, 1.2, 0.3, 0.3, 0.3, "#ef476f");
 addBox(-1.0, 0.15, 1.2, 0.3, 0.3, 0.3, "#ffd166");
 addBox(-1.2, 0.45, 1.2, 0.3, 0.3, 0.3, "#06d6a0");
+
+// ---- Manos en primera persona (fijas a la cámara) ----
+const manos = new THREE.Group();
+function crearMano(lado) {
+  const g = new THREE.Group();
+  const piel = mat("#f2c08f");
+  const palma = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.16), piel);
+  g.add(palma);
+  for (let i = 0; i < 4; i++) {
+    const dedo = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.04, 0.1), piel);
+    dedo.position.set(-0.06 + i * 0.04, 0.0, -0.13);
+    g.add(dedo);
+  }
+  const pulgar = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.09), piel);
+  pulgar.position.set(lado * -0.1, 0.0, -0.04);
+  pulgar.rotation.y = lado * 0.5;
+  g.add(pulgar);
+  const brazo = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.3), piel);
+  brazo.position.set(0, -0.03, 0.22);
+  g.add(brazo);
+  g.position.set(lado * 0.3, -0.5, -0.85);
+  g.rotation.set(0.15, lado * -0.12, 0);
+  return g;
+}
+manos.add(crearMano(-1), crearMano(1));
+cam.add(manos);
 
 // ---- Jugador ----
 const p = { x: 0, z: 2.8, yaw: 0 };  // yaw 0 mira hacia -z, al centro de la habitación
@@ -343,9 +363,9 @@ function textura(valor) {
 
 function crearNumero(valor) {
   const mats = [0, 1, 2, 3, 4, 5].map(() => new THREE.MeshLambertMaterial({ map: textura(valor) }));
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), mats);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), mats);
   scene.add(mesh);
-  const obj = { mesh, valor, estado: "suelo", baseY: 0.25, rebote: 0 };
+  const obj = { mesh, valor, estado: "suelo", baseY: 0.4, rebote: 0 };
   numeros.push(obj);
   return obj;
 }
@@ -366,6 +386,7 @@ function lugarLibre() {
 function ponerEnSuelo(obj, x, z) {
   obj.estado = "suelo";
   obj.mesh.position.set(x, obj.baseY, z);
+  obj.mesh.scale.setScalar(1);
   obj.mesh.rotation.set(0, Math.random() * Math.PI, 0);
 }
 
@@ -436,7 +457,8 @@ function soltar() {
     const n = siguiente;
     scene.attach(obj.mesh);
     obj.estado = "caja";
-    obj.mesh.position.set(CAJA.x + ((n % 3) - 1) * 0.42, CAJA.topY + 0.25 + Math.floor(n / 3) * 0.5, CAJA.z);
+    obj.mesh.position.set(CAJA.x + ((n % 3) - 1) * 0.42, CAJA.topY + 0.24 + Math.floor(n / 3) * 0.5, CAJA.z);
+    obj.mesh.scale.setScalar(0.6);
     obj.mesh.rotation.set(0, 0, 0);
     siguiente++;
     beep(880, 0.25);
@@ -467,7 +489,8 @@ function agarrar() {
     enMano = correcto;
     correcto.estado = "mano";
     cam.attach(correcto.mesh);
-    correcto.mesh.position.set(0.3, -0.35, -0.9);
+    correcto.mesh.position.set(0, -0.3, -1.0);
+    correcto.mesh.scale.setScalar(0.5);
     correcto.mesh.rotation.set(0, 0, 0);
     beep(523, 0.12);
     mostrar(`Llevá el ${correcto.valor} a la caja`, false);
