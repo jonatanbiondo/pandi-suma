@@ -179,32 +179,47 @@ addBox(3, 1.0, -3.7, 1.8, 1.0, 0.12, "#202020");
 addBox(3, 0.35, 2.5, 1.2, 0.7, 1.2, "#d8a55a");
 addBox(3, 0.71, 2.5, 0.2, 0.02, 1.2, "#b07a33", false);
 
-// Peluches en un rincón
-const peluche = new THREE.Group();
-const cuerpo = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), mat("#d9a066"));
-cuerpo.position.y = 0.4;
-const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), mat("#d9a066"));
-cabeza.position.y = 0.95;
-peluche.add(cuerpo, cabeza);
-for (const x of [-0.1, 0.1]) {
-  const ojo = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat("#222222"));
-  ojo.position.set(x, 1.0, 0.24);
-  peluche.add(ojo);
-  const oreja = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat("#b97a3f"));
-  oreja.position.set(x * 2, 1.2, 0);
-  peluche.add(oreja);
+// Osito de peluche gigante en el rincón, más alto que un nene
+const osito = new THREE.Group();
+const marron = "#b5773f", claro = "#e2b07a";
+const parte = (geo, color, x, y, z) => {
+  const m = new THREE.Mesh(geo, mat(color));
+  m.position.set(x, y, z);
+  osito.add(m);
+  return m;
+};
+parte(new THREE.SphereGeometry(0.6, 20, 16), marron, 0, 0.6, 0);          // cuerpo
+parte(new THREE.SphereGeometry(0.22, 16, 12), claro, 0, 0.55, 0.5);       // panza
+parte(new THREE.SphereGeometry(0.42, 20, 16), marron, 0, 1.4, 0);         // cabeza
+parte(new THREE.SphereGeometry(0.17, 14, 10), claro, 0, 1.25, 0.34);      // hocico
+parte(new THREE.SphereGeometry(0.07, 10, 8), "#222222", 0, 1.3, 0.5);     // nariz
+for (const x of [-0.16, 0.16]) {
+  parte(new THREE.SphereGeometry(0.06, 10, 8), "#222222", x, 1.55, 0.36); // ojos
+  parte(new THREE.SphereGeometry(0.17, 12, 10), marron, x * 1.6, 1.8, 0); // orejas
+  parte(new THREE.SphereGeometry(0.1, 10, 8), claro, x * 1.6, 1.8, 0.07); // interior
+  parte(new THREE.SphereGeometry(0.2, 12, 10), marron, x * 0.62, 0.9, 0.2); // brazos
+  parte(new THREE.SphereGeometry(0.22, 12, 10), marron, x * 0.3, 0.12, 0.42); // patas
 }
-const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat("#5b3a22"));
-nariz.position.set(0, 0.92, 0.27);
-peluche.add(nariz);
-peluche.position.set(-4.1, 0, 3.1);
-scene.add(peluche);
-colliders.push({ minX: -4.5, maxX: -3.7, minZ: 2.7, maxZ: 3.5 });
+parte(new THREE.SphereGeometry(0.08, 10, 8), "#ef476f", -0.08, 1.02, 0.5); // moño
+parte(new THREE.SphereGeometry(0.08, 10, 8), "#ef476f", 0.08, 1.02, 0.5);
+osito.position.set(-4.0, 0, 2.9);
+osito.rotation.y = 0.5;
+scene.add(osito);
+colliders.push({ minX: -4.65, maxX: -3.35, minZ: 2.3, maxZ: 3.6 });
 
+// Conejo de tela, al lado del osito
 const conejo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), mat("#fbfbfb"));
-conejo.position.set(-3.2, 0.32, 3.4);
+conejo.position.set(-2.4, 0.32, 3.4);
 scene.add(conejo);
-colliders.push({ minX: -3.5, maxX: -2.9, minZ: 3.1, maxZ: 3.7 });
+colliders.push({ minX: -2.7, maxX: -2.1, minZ: 3.1, maxZ: 3.7 });
+
+// Póster en la pared de atrás
+addBox(-0.5, 1.6, -3.94, 0.9, 0.6, 0.03, "#ff9f1c", false);
+addBox(-0.5, 1.6, -3.92, 0.7, 0.4, 0.02, "#3a7bd5", false);
+
+// Autito de juguete sobre la alfombra
+addBox(1.8, 0.2, 1.3, 0.5, 0.18, 0.28, "#ff3b3b", false);
+addBox(1.8, 0.33, 1.3, 0.28, 0.14, 0.24, "#ffd166", false);
 
 // Estante contra la pared izquierda, con libros de colores
 addBox(-4.7, 1.0, -1.5, 0.5, 2.0, 1.6, "#a0673a");
