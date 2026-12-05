@@ -29,14 +29,25 @@
 <div id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
 <button id="accion">Agarrar</button>
 
+<script>
+// Si el juego no arranca, el mensaje lo dice en vez de quedarse en "Cargando…"
+window.addEventListener("error", function () {
+  var p = document.getElementById("pista");
+  if (p) p.textContent = "No se pudo cargar el juego. Tocá Volver y probá de nuevo.";
+});
+setTimeout(function () {
+  var p = document.getElementById("pista");
+  if (p && p.textContent === "Cargando…") p.textContent = "Tarda más de lo normal. Tocá Volver y entrá de nuevo.";
+}, 8000);
+</script>
 <script type="module">
 import * as THREE from "./three.module.min.js";
 
 const $ = (id) => document.getElementById(id);
 
 // ---- Render ----
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: false });  // más liviano para tablets chicas
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.prepend(renderer.domElement);
 
