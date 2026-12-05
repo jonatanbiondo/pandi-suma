@@ -2,7 +2,7 @@
    Guarda todos los archivos del juego al instalarse y los sirve desde el dispositivo,
    así funciona sin internet. Cuando hay conexión, busca la versión nueva en segundo plano
    y la usa la próxima vez que se abre el juego. */
-const CACHE = "pandi-v1";
+const CACHE = "pandi-v2";  // v2: las páginas se guardan por carpeta, no todas bajo "./"
 const FILES = [
   "./",
   "index.html",
@@ -32,18 +32,21 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin) return;
   const isPage = req.mode === "navigate";
+  // Cada página se guarda con su propia carpeta: "/" y "/juego-3d/" no se pisan entre sí.
+  const key = isPage ? url.origin + url.pathname.replace(/index\.html$/, "") : req;
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      // Las páginas comparten una sola copia ("./"), venga con o sin "index.html" o parámetros.
-      const key = isPage ? "./" : req;
-      const cached = await cache.match(key, { ignoreSearch: isPage });
+      const cached = await cache.match(key);
       const fresh = fetch(req, { cache: "no-cache" })
         .then((res) => { if (res.ok && res.type === "basic") cache.put(key, res.clone()); return res; })
         .catch(() => null);
       if (cached) { e.waitUntil(fresh); return cached; }
-      return (await fresh) || (isPage ? cache.match("index.html") : Response.error());
+      if (await fresh) return fresh;
+      if (!isPage) return Response.error();
+      return (await cache.match(url.origin + "/")) || cache.match("index.html");
     })
   );
 });
