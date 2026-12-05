@@ -99,6 +99,8 @@ svg { display: block; }
 .mini { display: inline-block; width: 2.2em; vertical-align: middle; margin-right: .2em; }
 .mini .cat { width: 100%; height: auto; }
 .menu .lbl { display: flex; align-items: center; justify-content: center; }
+.menu-3d { display: block; margin: 18px auto 0; padding: 14px 28px; border: 4px solid #fff; border-radius: 18px; background: #2a6fdb; color: #fff; font-size: clamp(22px, 4vmin, 34px); font-weight: 700; text-align: center; text-decoration: none; }
+.menu-3d:focus-visible { outline: 4px solid #ffe14d; outline-offset: 4px; }
 .mid { display: flex; align-items: center; gap: 16px; }
 .guide { width: 96px; height: 96px; cursor: pointer; flex: 0 0 auto; }
 .guide .cat { width: 100%; height: 100%; }
@@ -303,6 +305,7 @@ svg { display: block; }
       <button id="btnCount"><span class="big"><svg viewBox="0 0 300 100" aria-hidden="true"><use href="#o-star" x="0" width="100" height="100"/><use href="#o-star" x="100" width="100" height="100"/><use href="#o-star" x="200" width="100" height="100"/></svg></span><span class="lbl"><span class="mini" data-cat="nube"></span>Contar</span></button>
       <button id="btnSum"><span class="big">1+1</span><span class="lbl"><span class="mini" data-cat="fresita"></span>Sumar</span></button>
     </div>
+    <a class="menu-3d" href="juego-3d/">Jugar en 3D: recolectar números</a>
   </section>
 
   <section id="learn" class="screen" hidden>

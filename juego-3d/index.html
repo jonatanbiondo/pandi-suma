@@ -17,12 +17,14 @@
   #knob{position:absolute;left:50%;top:50%;width:84px;height:84px;border-radius:50%;background:#ffe14d;border:4px solid #1d3557;transform:translate(-50%,-50%)}
   #accion{position:fixed;right:24px;bottom:24px;width:200px;height:200px;border-radius:50%;border:6px solid #ffffff;background:#ffe14d;color:#1d3557;font:700 min(5vw,34px) "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
   #accion:active{background:#ffd000}
+  #volver{position:fixed;top:12px;right:12px;font:700 min(3.6vw,22px) "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 16px;border-radius:14px;border:4px solid #ffffff;background:#000d;color:#ffffff;text-decoration:none}
 </style>
 </head>
 <body>
 <div id="pista">Cargando…</div>
 <div id="contador"></div>
 <button id="repetir">Repetir</button>
+<a id="volver" href="../">Volver a Pandi</a>
 <div id="ayuda">Flechas o joystick para caminar. Arrastrá para mirar.</div>
 <div id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
 <button id="accion">Agarrar</button>
