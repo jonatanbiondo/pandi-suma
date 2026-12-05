@@ -313,9 +313,10 @@ function construirCocina() {
     colliders.push({ minX: x - 0.25, maxX: x + 0.25, minZ: z - 0.25, maxZ: z + 0.25 });
   }
 
-  // Canasta donde se dejan los números (en vez de la caja del cuarto)
-  addBox(3.2, 0.35, 2.6, 1.2, 0.7, 1.2, "#56b870");
-  addBox(3.2, 0.71, 2.6, 1.0, 0.02, 1.0, "#2f7d4a", false);
+  // Mesita azul oscura donde se dejan los números: contrasta con piso y pared
+  addBox(3.2, 0.35, 2.6, 1.2, 0.7, 1.2, "#1d3557");
+  addBox(3.2, 0.71, 2.6, 1.3, 0.04, 1.3, "#2a6fdb", false);
+  addBox(3.2, 0.36, 2.6, 0.9, 0.04, 0.9, "#ffe14d", false);  // franja amarilla al frente
 
   // Cartel con rótulo sobre la alacena
   addBox(3.5, 1.9, -3.94, 1.2, 0.4, 0.03, "#ffd166", false);
