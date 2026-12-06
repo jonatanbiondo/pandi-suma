@@ -19,6 +19,8 @@
   #accion:active{background:#ffd000}
   #accion.listo{background:#5be38a;border-color:#0b6b35;color:#063b1e}
   #volver{position:fixed;top:84px;right:12px;font:700 min(3.6vw,22px) "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 16px;border-radius:14px;border:4px solid #ffffff;background:#000d;color:#ffffff;text-decoration:none}
+  #musica{position:fixed;top:150px;right:12px;font:700 min(3.8vw,24px) "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 16px;border-radius:14px;border:4px solid #ffffff;background:#000d;color:#ffffff;cursor:pointer;touch-action:manipulation}
+  #musica[aria-pressed="false"]{background:#ffffff;color:#1d3557}
 </style>
 </head>
 <body>
@@ -26,6 +28,7 @@
 <div id="contador"></div>
 <button id="repetir">Repetir</button>
 <a id="volver" href="../">Volver a Pandi</a>
+<button id="musica" aria-pressed="true">Música: sí</button>
 <div id="ayuda">Flechas o joystick para caminar. Arrastrá para mirar. Pasá por la abertura para ir a la otra habitación.</div>
 <div id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
 <button id="accion">Agarrar</button>
@@ -446,7 +449,7 @@ function mover(dx, dz) {
 let audioCtx = null;
 function beep(freq, dur, tipo = "sine") {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx = getAudio();
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     o.type = tipo;
@@ -458,6 +461,95 @@ function beep(freq, dur, tipo = "sine") {
     o.stop(audioCtx.currentTime + dur);
   } catch (e) { /* sin audio: el juego sigue igual */ }
 }
+
+function getAudio() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+// ---- Música de fondo: suave y repetitiva, generada con el audio del navegador (sin archivos).
+// El botón "Música" la prende o apaga y recuerda la elección en este dispositivo.
+let musicaOn = true;
+try { musicaOn = localStorage.getItem("pandi3d-musica") !== "no"; } catch (e) { /* sin almacenamiento: queda encendida */ }
+let musicaArranco = false;          // el navegador exige un toque antes de sonar
+let musicaSalida = null, musicaTimer = null, musicaPaso = 0, musicaProxima = 0;
+const PASO = 0.3;                   // segundos por paso (16 pasos por compás)
+const NOTAS = [262, 294, 330, 392, 440, 523, 587, 659]; // escala pentatónica en do
+const MELODIA = [0, null, 2, 4, 3, null, 2, null, 4, null, 5, 4, 2, null, 0, null];
+const BAJO = [131, 98, 110, 87];    // un acorde suave por cada 4 pasos
+
+function tocarNota(freq, cuando, dur, tipo, vol) {
+  const ctx = getAudio();
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = tipo;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, cuando);
+  g.gain.exponentialRampToValueAtTime(vol, cuando + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, cuando + dur);
+  o.connect(g);
+  g.connect(musicaSalida);
+  o.start(cuando);
+  o.stop(cuando + dur + 0.05);
+}
+
+function programarMusica() {
+  const ctx = getAudio();
+  if (musicaProxima < ctx.currentTime) musicaProxima = ctx.currentTime + 0.1;
+  while (musicaProxima < ctx.currentTime + 0.3) {
+    const paso = musicaPaso % 16;
+    const nota = MELODIA[paso];
+    if (nota !== null) tocarNota(NOTAS[nota], musicaProxima, PASO * 1.6, "triangle", 0.10);
+    if (paso % 4 === 0) tocarNota(BAJO[(musicaPaso >> 2) % BAJO.length], musicaProxima, PASO * 4, "sine", 0.12);
+    musicaProxima += PASO;
+    musicaPaso++;
+  }
+}
+
+function iniciarMusica() {
+  const ctx = getAudio();
+  if (ctx.state === "suspended") ctx.resume();
+  if (!musicaSalida) { musicaSalida = ctx.createGain(); musicaSalida.connect(ctx.destination); }
+  musicaSalida.gain.cancelScheduledValues(ctx.currentTime);
+  musicaSalida.gain.setTargetAtTime(0.5, ctx.currentTime, 0.1);
+  if (!musicaTimer) {
+    musicaProxima = ctx.currentTime + 0.1;
+    programarMusica();
+    musicaTimer = setInterval(programarMusica, 100);
+  }
+}
+
+function pararMusica() {
+  if (musicaSalida) musicaSalida.gain.setTargetAtTime(0, getAudio().currentTime, 0.05);
+  clearInterval(musicaTimer);
+  musicaTimer = null;
+}
+
+function pintarMusica() {
+  const b = $("musica");
+  b.textContent = musicaOn ? "Música: sí" : "Música: no";
+  b.setAttribute("aria-pressed", String(musicaOn));
+}
+
+$("musica").addEventListener("click", () => {
+  musicaOn = !musicaOn;
+  try { localStorage.setItem("pandi3d-musica", musicaOn ? "si" : "no"); } catch (e) { /* ignorar */ }
+  if (musicaOn) iniciarMusica(); else pararMusica();
+  pintarMusica();
+});
+
+function primerGesto() {
+  musicaArranco = true;
+  if (musicaOn) iniciarMusica();
+}
+addEventListener("pointerdown", primerGesto, { once: true });
+addEventListener("keydown", primerGesto, { once: true });
+
+// Si se cambia de pestaña o se minimiza, la música se calla y vuelve sola al volver
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pararMusica();
+  else if (musicaOn && musicaArranco) iniciarMusica();
+});
+pintarMusica();
 
 function hablar(texto) {
   if (!("speechSynthesis" in window)) return;
