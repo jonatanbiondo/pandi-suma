@@ -17,8 +17,6 @@
   #knob{position:absolute;left:50%;top:50%;width:84px;height:84px;border-radius:50%;background:#ffe14d;border:4px solid #1d3557;transform:translate(-50%,-50%)}
   #accion{position:fixed;right:24px;bottom:24px;width:200px;height:200px;border-radius:50%;border:6px solid #ffffff;background:#ffe14d;color:#1d3557;font:700 min(5vw,34px) "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
   #accion:active{background:#ffd000}
-  #cambiar{position:fixed;top:84px;left:12px;font:700 min(3.6vw,22px) "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 16px;border-radius:14px;border:4px solid #ffffff;background:#1d3557;color:#ffffff;cursor:pointer;touch-action:manipulation}
-  #cambiar:active{background:#0d1f36}
   #volver{position:fixed;top:84px;right:12px;font:700 min(3.6vw,22px) "Atkinson Hyperlegible",system-ui,sans-serif;padding:10px 16px;border-radius:14px;border:4px solid #ffffff;background:#000d;color:#ffffff;text-decoration:none}
 </style>
 </head>
@@ -26,9 +24,8 @@
 <div id="pista">Cargando…</div>
 <div id="contador"></div>
 <button id="repetir">Repetir</button>
-<button id="cambiar">Ir a la cocina</button>
 <a id="volver" href="../">Volver a Pandi</a>
-<div id="ayuda">Flechas o joystick para caminar. Arrastrá para mirar.</div>
+<div id="ayuda">Flechas o joystick para caminar. Arrastrá para mirar. Pasá por la abertura para ir a la otra habitación.</div>
 <div id="joy" aria-label="Joystick para caminar"><div id="knob"></div></div>
 <button id="accion">Agarrar</button>
 
@@ -148,7 +145,11 @@ destino.add(techo);
 addBox(0, 1.3, -4.1, 10, 2.6, 0.2, "#fff3c4", false, texPared);
 addBox(0, 1.3, 4.1, 10, 2.6, 0.2, "#fff3c4", false, texPared);
 addBox(-5.1, 1.3, 0, 0.2, 2.6, 8, "#fff3c4", false, texPared);
-addBox(5.1, 1.3, 0, 0.2, 2.6, 8, "#fff3c4", false, texPared);
+addBox(5.1, 1.3, -2.4, 0.2, 2.6, 3.2, "#fff3c4", false, texPared);
+addBox(5.1, 1.3, 2.4, 0.2, 2.6, 3.2, "#fff3c4", false, texPared);
+addBox(5.1, 2.3, 0, 0.2, 0.6, 1.6, "#fff3c4", false, texPared);  // dintel de la abertura
+addBox(5.05, 1.1, -0.85, 0.12, 2.2, 0.1, "#6b4128", false);       // marco
+addBox(5.05, 1.1, 0.85, 0.12, 2.2, 0.1, "#6b4128", false);
 // Ventana en la pared de adelante, con marco blanco
 addBox(-1.5, 1.4, 3.95, 1.6, 1.2, 0.05, "#bfe6ff", false);
 addBox(-1.5, 1.4, 3.92, 0.08, 1.25, 0.06, "#ffffff", false);
@@ -158,7 +159,8 @@ addBox(-1.5, 0.75, 3.92, 1.75, 0.1, 0.08, "#ffffff", false);
 addBox(0, 0.1, -3.95, 10, 0.2, 0.1, "#1b4fa8", false);
 addBox(0, 0.1, 3.95, 10, 0.2, 0.1, "#1b4fa8", false);
 addBox(-4.95, 0.1, 0, 0.1, 0.2, 8, "#1b4fa8", false);
-addBox(4.95, 0.1, 0, 0.1, 0.2, 8, "#1b4fa8", false);
+addBox(4.95, 0.1, -2.4, 0.1, 0.2, 3.2, "#1b4fa8", false);
+addBox(4.95, 0.1, 2.4, 0.1, 0.2, 3.2, "#1b4fa8", false);
 
 const alfombra = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshLambertMaterial({ map: texAlfombra }));
 alfombra.rotation.x = -Math.PI / 2;
@@ -266,7 +268,11 @@ function construirCocina() {
   // Paredes
   addBox(0, 1.3, -4.1, 10, 2.6, 0.2, "#d9f2e3", false, texParedMenta);
   addBox(0, 1.3, 4.1, 10, 2.6, 0.2, "#d9f2e3", false, texParedMenta);
-  addBox(-5.1, 1.3, 0, 0.2, 2.6, 8, "#d9f2e3", false, texParedMenta);
+  addBox(-5.1, 1.3, -2.4, 0.2, 2.6, 3.2, "#d9f2e3", false, texParedMenta);
+  addBox(-5.1, 1.3, 2.4, 0.2, 2.6, 3.2, "#d9f2e3", false, texParedMenta);
+  addBox(-5.1, 2.3, 0, 0.2, 0.6, 1.6, "#d9f2e3", false, texParedMenta);  // dintel de la abertura
+  addBox(-5.05, 1.1, -0.85, 0.12, 2.2, 0.1, "#6b4128", false);            // marco
+  addBox(-5.05, 1.1, 0.85, 0.12, 2.2, 0.1, "#6b4128", false);
   addBox(5.1, 1.3, 0, 0.2, 2.6, 8, "#d9f2e3", false, texParedMenta);
   // Ventana en la pared de adelante
   addBox(3, 1.4, 3.95, 1.6, 1.2, 0.05, "#bfe6ff", false);
@@ -275,7 +281,8 @@ function construirCocina() {
   // Zócalo azul
   addBox(0, 0.1, -3.95, 10, 0.2, 0.1, "#1b4fa8", false);
   addBox(0, 0.1, 3.95, 10, 0.2, 0.1, "#1b4fa8", false);
-  addBox(-4.95, 0.1, 0, 0.1, 0.2, 8, "#1b4fa8", false);
+  addBox(-4.95, 0.1, -2.4, 0.1, 0.2, 3.2, "#1b4fa8", false);
+  addBox(-4.95, 0.1, 2.4, 0.1, 0.2, 3.2, "#1b4fa8", false);
   addBox(4.95, 0.1, 0, 0.1, 0.2, 8, "#1b4fa8", false);
 
   // Mesada contra la pared de atrás, con cocina y bacha
@@ -318,15 +325,55 @@ function construirCocina() {
   addBox(3.2, 0.71, 2.6, 1.3, 0.04, 1.3, "#2a6fdb", false);
   addBox(3.2, 0.36, 2.6, 0.9, 0.04, 0.9, "#ffe14d", false);  // franja amarilla al frente
 
-  // Cartel con rótulo sobre la alacena
-  addBox(3.5, 1.9, -3.94, 1.2, 0.4, 0.03, "#ffd166", false);
+  // Alfombra bajo la mesa, con el mismo dibujo que la del cuarto
+  const alfombraCocina = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.2), new THREE.MeshLambertMaterial({ map: texAlfombra }));
+  alfombraCocina.rotation.x = -Math.PI / 2;
+  alfombraCocina.position.set(0, 0.012, 0.3);
+  destino.add(alfombraCocina);
+
+  // Lámpara colgada sobre la mesa
+  addBox(0, 2.3, 0.2, 0.03, 0.6, 0.03, "#333333", false);
+  const pantalla = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.18, 0.25, 20), mat("#ffd166"));
+  pantalla.position.set(0, 1.95, 0.2);
+  destino.add(pantalla);
+
+  // Pava sobre la hornalla y maceta sobre la mesada
+  const pava = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.2, 16), mat("#ef476f"));
+  pava.position.set(-1.4, 1.02, -3.6);
+  destino.add(pava);
+  const maceta = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.25, 16), mat("#c9643a"));
+  maceta.position.set(-2.6, 1.05, -3.6);
+  destino.add(maceta);
+  const hojas = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), mat("#3fa34d"));
+  hojas.position.set(-2.6, 1.37, -3.6);
+  destino.add(hojas);
+
+  // Reloj de pared, con borde oscuro para que se vea
+  const borde = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.05, 24), mat("#1d3557"));
+  borde.rotation.x = Math.PI / 2;
+  borde.position.set(2.2, 2.1, -3.9);
+  destino.add(borde);
+  const cara = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 24), mat("#ffffff"));
+  cara.rotation.x = Math.PI / 2;
+  cara.position.set(2.2, 2.1, -3.87);
+  destino.add(cara);
+
+  // Estante con frascos en la pared derecha
+  addBox(4.85, 1.6, -1.9, 0.3, 0.06, 1.8, "#8a5a2b", false);
+  [[-2.5, "#ffd166"], [-2.1, "#ef476f"], [-1.7, "#06d6a0"]].forEach(([z, c]) => {
+    addBox(4.85, 1.78, z, 0.22, 0.3, 0.22, c, false);
+  });
+  addBox(4.85, 1.3, -1.9, 0.3, 0.06, 1.8, "#8a5a2b", false);
+  addBox(4.85, 1.5, -2.2, 0.2, 0.2, 0.2, "#ffffff", false);
 }
 
 // Habitaciones: cada una tiene su propio grupo 3D, colisiones y números.
 // Solo se ve la habitación activa.
 const habitaciones = [
-  { nombre: "el cuarto", boton: "Volver al cuarto", construir: construirCuarto, caja: { x: 3, z: 2.5, topY: 0.7 } },
-  { nombre: "la cocina comedor", boton: "Ir a la cocina", construir: construirCocina, caja: { x: 3.2, z: 2.6, topY: 0.7 } },
+  { nombre: "el cuarto", construir: construirCuarto, caja: { x: 3, z: 2.5, topY: 0.7 },
+    aberturas: [{ lado: 1, x: 4.5, zMin: -0.8, zMax: 0.8, a: 1, entrada: { x: -4.1, z: 0, yaw: -Math.PI / 2 } }] },
+  { nombre: "la cocina comedor", construir: construirCocina, caja: { x: 3.2, z: 2.6, topY: 0.7 },
+    aberturas: [{ lado: -1, x: -4.5, zMin: -0.8, zMax: 0.8, a: 0, entrada: { x: 4.1, z: 0, yaw: Math.PI / 2 } }] },
 ];
 for (const h of habitaciones) {
   Object.assign(h, {
@@ -535,7 +582,7 @@ function armarNivel(conVoz = true) {
 
 // Guarda lo de la habitación que se deja y carga la nueva
 let actual = null;
-function cargarHabitacion(h) {
+function cargarHabitacion(h, pos = h.spawn) {
   if (actual) { actual.numeros = numeros; actual.orden = orden; actual.siguiente = siguiente; }
   actual = h;
   numeros = h.numeros;
@@ -544,26 +591,32 @@ function cargarHabitacion(h) {
   colliders = h.colliders;
   Object.assign(CAJA, h.caja);
   for (const x of habitaciones) x.grupo.visible = x === h;
-  p.x = h.spawn.x;
-  p.z = h.spawn.z;
-  p.yaw = h.spawn.yaw;
+  p.x = pos.x;
+  p.z = pos.z;
+  p.yaw = pos.yaw;
 }
 
-function otraHabitacion() {
-  return habitaciones[(habitaciones.indexOf(actual) + 1) % habitaciones.length];
-}
-
-function cambiarHabitacion() {
+// Si el jugador cruza una abertura, pasa a la otra habitación
+function revisarAbertura() {
   if (bloqueadoJuego) return;
-  if (enMano) { mostrar("Primero soltá el número que tenés en la mano", true); return; }
-  cargarHabitacion(otraHabitacion());
-  if (actual.nivelArmado !== nivel) armarNivel(false);
-  consigna(true, `Estás en ${actual.nombre}`);
-  actualizarUI();
+  for (const s of actual.aberturas) {
+    const dentro = p.z > s.zMin && p.z < s.zMax && (s.lado > 0 ? p.x > s.x : p.x < s.x);
+    if (!dentro) continue;
+    if (enMano) {
+      p.x = s.x - 0.3 * s.lado;  // no se puede pasar con un número en la mano
+      if (!$("pista").textContent.startsWith("Primero")) mostrar("Primero soltá el número que tenés en la mano", true);
+      return;
+    }
+    const otra = habitaciones[s.a];
+    cargarHabitacion(otra, s.entrada);
+    if (otra.nivelArmado !== nivel) armarNivel(false);
+    consigna(true, `Estás en ${otra.nombre}`);
+    actualizarUI();
+    return;
+  }
 }
 
 function actualizarUI() {
-  $("cambiar").textContent = otraHabitacion().boton;
   $("contador").textContent = `Nivel ${nivel} · En la caja: ${siguiente} de ${orden.length}`;
   const boton = $("accion");
   if (enMano) {
@@ -654,7 +707,6 @@ function accion() {
 
 $("accion").addEventListener("click", accion);
 $("repetir").addEventListener("click", () => { if (!bloqueadoJuego) consigna(true); });
-$("cambiar").addEventListener("click", cambiarHabitacion);
 addEventListener("keydown", (e) => {
   if (e.code === "Space" && !e.repeat) { e.preventDefault(); accion(); }
 });
@@ -731,6 +783,7 @@ function frame(ahora) {
   p.yaw += giro * GIRO * dt;
   const paso = adelante * VEL * dt;
   mover(-Math.sin(p.yaw) * paso, -Math.cos(p.yaw) * paso);
+  revisarAbertura();
 
   // Rebote del número que no toca
   const t = ahora;
