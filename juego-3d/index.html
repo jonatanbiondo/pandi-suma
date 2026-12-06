@@ -381,9 +381,9 @@ function construirCocina() {
 // Habitaciones: cada una tiene su propio grupo 3D, colisiones y números.
 // Solo se ve la habitación activa.
 const habitaciones = [
-  { nombre: "el cuarto", construir: construirCuarto, caja: { x: 3, z: 2.5, topY: 0.7 },
+  { nombre: "el cuarto", construir: construirCuarto, caja: { x: 3, z: 2.5, topY: 0.76 },
     aberturas: [{ lado: 1, x: 4.5, zMin: -0.8, zMax: 0.8, a: 1, entrada: { x: -4.1, z: 0, yaw: -Math.PI / 2 } }] },
-  { nombre: "la cocina comedor", construir: construirCocina, caja: { x: 3.2, z: 2.6, topY: 0.7 },
+  { nombre: "la cocina comedor", construir: construirCocina, caja: { x: 3.2, z: 2.6, topY: 0.76 },
     aberturas: [{ lado: -1, x: -4.5, zMin: -0.8, zMax: 0.8, a: 0, entrada: { x: 4.1, z: 0, yaw: Math.PI / 2 } }] },
 ];
 for (const h of habitaciones) {
